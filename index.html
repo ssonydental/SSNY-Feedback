@@ -1,588 +1,534 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2E2456" />
-  <title>Patient Feedback | Smile Services of New York</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      /* Ice Purple palette */
-      --bg:          #F6F4FB;
-      --card:        #FFFFFF;
-      --tint:        #F1ECF8;
-      --tint-border: #E6DFF1;
-      --header:      #2E2456;
-      --primary:     #6B57C2;
-      --primary-hover: #5A47AD;
-      --star:        #8B7FD0;
-      --lavender:    #C8B8E8;
-      --border:      #E2DCEE;
-      --text:        #1F1A30;
-      --muted:       #6E6886;
-      --green:       #2E7D32;
-      --green-bg:    #E8F5E9;
-
-      /* Tier accent borders for tags */
-      --tag-excellent:    #A593D8;   /* deeper lavender — exceptional (5★) */
-      --tag-excellent-bg: #F6F1FF;
-      --tag-good:         #B5C8B0;   /* soft sage — solid positive (4★) */
-      --tag-neu:          #D9C9A8;   /* soft sand — mixed (3★) */
-      --tag-neg:          #D9B5B5;   /* soft rose — negative (1-2★) */
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      min-height: 100dvh;   /* handles mobile browser URL bar */
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 24px 12px;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;   /* stops Android pull-to-refresh */
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      box-shadow: 0 2px 24px rgba(46, 36, 86, 0.08);
-      max-width: 480px;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .card-header {
-      background: linear-gradient(135deg, var(--header) 0%, #3D3170 100%);
-      padding: 18px 24px;
-      text-align: center;
-      position: relative;
-    }
-
-    .card-header::after {
-      content: '';
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--lavender), transparent);
-      opacity: 0.6;
-    }
-
-    .practice-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 15px;
-      font-weight: 500;
-      color: rgba(255,255,255,0.92);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .card-body {
-      padding: 28px 24px 32px;
-    }
-
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    .heading {
-      font-family: 'Playfair Display', serif;
-      font-size: 24px;
-      font-weight: 600;
-      color: var(--header);
-      margin-bottom: 6px;
-      text-align: center;
-    }
-
-    .sub {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 24px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    /* Doctor chip selector */
-    .doctor-block {
-      margin-bottom: 22px;
-    }
-
-    .doctor-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--header);
-      margin-bottom: 10px;
-      display: block;
-    }
-
-    .doctor-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .doctor-chip {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 10px 16px;
-      font-size: 14px;
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.12s;
-      font-family: 'Inter', sans-serif;
-      touch-action: manipulation;
-      min-height: 42px;
-    }
-
-    .doctor-chip:hover {
-      border-color: var(--lavender);
-    }
-
-    .doctor-chip.selected {
-      background: var(--header);
-      color: #FFFFFF;
-      border-color: var(--header);
-    }
-
-    /* Rating block */
-    .rating-block {
-      margin-bottom: 22px;
-      background: var(--tint);
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--tint-border);
-    }
-
-    .rating-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--header);
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .stars-row {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-    }
-
-    .stars-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-    }
-
-    .stars { display: flex; gap: 4px; }
-
-    .star-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 34px;
-      color: #D8D1E6;
-      line-height: 1;
-      padding: 6px 4px;
-      min-width: 48px;
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.08s, color 0.12s;
-      touch-action: manipulation;
-      font-family: 'Inter', 'Segoe UI Symbol', 'Apple Color Emoji', system-ui, sans-serif;
-    }
-
-    .star-btn.filled { color: var(--star); }
-    .star-btn:active { transform: scale(0.85); }
-
-    .star-hint {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 500;
-      min-width: 75px;
-      text-align: right;
-    }
-
-    /* Tags */
-    .tags-container {
-      display: none;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--tint-border);
-      animation: fadeIn 0.18s ease-out;
-    }
-
-    .tags-container.active { display: flex; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-2px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .tag-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 8px 14px;
-      font-size: 13px;
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.12s;
-      min-height: 36px;
-      font-family: 'Inter', sans-serif;
-      touch-action: manipulation;
-    }
-
-    .tag-btn[data-tier="excellent"] {
-      border-color: var(--tag-excellent);
-      background: var(--tag-excellent-bg);
-      font-weight: 500;
-    }
-    .tag-btn[data-tier="good"]     { border-color: var(--tag-good); }
-    .tag-btn[data-tier="neutral"]  { border-color: var(--tag-neu); }
-    .tag-btn[data-tier="negative"] { border-color: var(--tag-neg); }
-
-    .tag-btn:hover {
-      background: #FBF9FE;
-    }
-
-    .tag-btn.selected {
-      background: var(--header);
-      color: #FFFFFF;
-      border-color: var(--header);
-    }
-
-    /* Inputs */
-    .field-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--header);
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 70px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      color: var(--text);
-      resize: none;
-      outline: none;
-      margin-bottom: 16px;
-      background: var(--card);
-      transition: border-color 0.15s;
-    }
-    textarea:focus { border-color: var(--primary); }
-
-    input[type="text"] {
-      width: 100%;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      color: var(--text);
-      outline: none;
-      margin-bottom: 24px;
-      background: var(--card);
-      transition: border-color 0.15s;
-    }
-    input:focus { border-color: var(--primary); }
-    input::placeholder, textarea::placeholder { color: #A19BB3; }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--primary);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 8px;
-      padding: 14px;
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-      touch-action: manipulation;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-primary:disabled { background: #BBB3D0; cursor: default; }
-
-    /* Thanks Screen */
-    .thanks-center { text-align: center; }
-
-    .checkmark {
-      width: 54px;
-      height: 54px;
-      background: var(--green-bg);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 16px;
-      font-size: 24px;
-      color: var(--green);
-    }
-
-    .accent-line {
-      width: 36px;
-      height: 2px;
-      background: var(--primary);
-      margin: 18px auto 0;
-    }
-
-    @media (max-width: 420px) {
-      .card-body { padding: 22px 18px 28px; }
-      .heading { font-size: 22px; }
-      .star-btn { font-size: 30px; }
-      .rating-block { padding: 12px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Feedback | Smile Services of New York</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            text-align: center;
+        }
+        .header-bg {
+            background-color: #2b2b54;
+            color: white;
+            padding: 30px 20px;
+        }
+        .single-brand-logo {
+            width: 100%;
+            max-width: 220px;
+            height: auto;
+            display: block;
+            margin: 0 auto 15px auto;
+        }
+        .header-bg h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .header-bg p {
+            margin: 0;
+            color: #d0d0e1;
+            font-size: 14px;
+        }
+        .content-body {
+            padding: 35px 30px;
+        }
+        h3 {
+            color: #222;
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+        .instruction {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        /* Star Rating Styles */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+        .star-rating input {
+            display: none;
+        }
+        .star-rating label {
+            font-size: 42px;
+            color: #e4e4e4;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: #f39c12;
+        }
+        /* Clickable Tag Pills & Procedure Chips */
+        .tags-container, .procedure-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .tag, .proc-chip {
+            background: #f4f5f7;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .tag:hover, .proc-chip:hover {
+            border-color: #2b2b54;
+        }
+        .tag.selected, .proc-chip.selected {
+            background: #2b2b54;
+            color: white;
+            border-color: #2b2b54;
+        }
+        /* Clean 2-Column Grid for Doctors */
+        .doctor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .doc-chip {
+            background: #f4f5f7;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            text-align: center;
+        }
+        .doc-chip:hover {
+            border-color: #2b2b54;
+        }
+        .doc-chip.selected {
+            background: #2b2b54;
+            color: white;
+            border-color: #2b2b54;
+        }
+        .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            margin: 15px 0 8px 0;
+            text-align: left;
+        }
+        textarea {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            outline: none;
+            font-family: inherit;
+            resize: none;
+            min-height: 60px;
+        }
+        textarea:focus {
+            border-color: #2b2b54;
+        }
+        .btn-primary {
+            display: block;
+            width: 100%;
+            background-color: #2b2b54;
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: background 0.2s;
+            text-align: center;
+        }
+        .btn-primary:hover {
+            background-color: #1a1a36;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .copy-toast {
+            font-size: 12px;
+            color: #2e7d32;
+            margin-top: 8px;
+            font-weight: 500;
+            display: none;
+        }
+    </style>
 </head>
 <body>
 
-<div class="card">
-  <div class="card-header">
-    <div class="practice-name">Smile Services of New York</div>
-  </div>
-
-  <div class="card-body">
-
-    <!-- SCREEN 1: Form -->
-    <div class="screen active" id="screen-form">
-      <h1 class="heading">How did we do today?</h1>
-      <p class="sub">Take 15 seconds to let us know how your visit went.</p>
-
-      <!-- Doctor Selection -->
-      <div class="doctor-block">
-        <span class="doctor-label">Who did you see today?</span>
-        <div class="doctor-chips">
-          <button type="button" class="doctor-chip" data-doctor="Dr. Amit Dhar">Dr. Amit Dhar</button>
-          <button type="button" class="doctor-chip" data-doctor="Dr. Jesse Doscher">Dr. Jesse Doscher</button>
-          <button type="button" class="doctor-chip" data-doctor="Dr. Victoria Rubinoff">Dr. Victoria Rubinoff</button>
-          <button type="button" class="doctor-chip" data-doctor="Not sure">Not sure</button>
+    <div class="card">
+        <div class="header-bg">
+            <!-- Using your uploaded logo filename -->
+            <img src="all-logos.png" alt="Smile Services of New York" class="single-brand-logo">
+            <h1>Smile Services of New York</h1>
+            <p>Take 15 seconds to let us know how your visit went.</p>
         </div>
-      </div>
 
-      <!-- Doctor & Care -->
-      <div class="rating-block">
-        <div class="stars-row">
-          <span class="rating-label">Your Doctor &amp; Care</span>
-          <div class="stars-line">
-            <div class="stars" id="stars-doctor" data-group="doctor"></div>
-            <div class="star-hint" id="hint-doctor"></div>
-          </div>
+        <div class="content-body">
+            <!-- Step 1: Rating Screen -->
+            <div id="ratingSection">
+                <h3>How was your visit today?</h3>
+                <p class="instruction">Tap a star below to rate your experience.</p>
+                
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" onclick="handleRating(5)"><label for="star5">★</label>
+                    <input type="radio" id="star4" name="rating" value="4" onclick="handleRating(4)"><label for="star4">★</label>
+                    <input type="radio" id="star3" name="rating" value="3" onclick="handleRating(3)"><label for="star3">★</label>
+                    <input type="radio" id="star2" name="rating" value="2" onclick="handleRating(2)"><label for="star2">★</label>
+                    <input type="radio" id="star1" name="rating" value="1" onclick="handleRating(1)"><label for="star1">★</label>
+                </div>
+            </div>
+
+            <!-- Step 2A: 5-Star Flow -->
+            <div id="googleSection" class="hidden">
+                <h3>Thank you so much! 🌟</h3>
+                <p class="instruction">What procedure did you have done today? (Optional)</p>
+                <div class="procedure-container" id="procGroup">
+                    <div class="proc-chip" onclick="selectProcedure(this)">Urgent Care Dental</div>
+                    <div class="proc-chip" onclick="selectProcedure(this)">Tooth Extraction</div>
+                    <div class="proc-chip" onclick="selectProcedure(this)">Root Canal / Endo</div>
+                    <div class="proc-chip" onclick="selectProcedure(this)">Free Consultation</div>
+                </div>
+
+                <p class="instruction" style="margin-top:15px;">What made your visit great? (Tap any that apply)</p>
+                <div class="tags-container" id="googleTags">
+                    <div class="tag" onclick="toggleTag(this)">Painless procedure</div>
+                    <div class="tag" onclick="toggleTag(this)">Friendly staff</div>
+                    <div class="tag" onclick="toggleTag(this)">Felt truly cared for</div>
+                    <div class="tag" onclick="toggleTag(this)">Outstanding service</div>
+                </div>
+
+                <div class="section-label">Who was your doctor today? (Optional)</div>
+                <div class="doctor-container" id="docGroup5">
+                    <div class="doc-chip" onclick="selectDoctor(this, '5')">Dr. Amit Dhar</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, '5')">Dr. Jesse Doscher</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, '5')">Dr. Victoria Rubinoff</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, '5')">Dr. Joshua Stutman</div>
+                </div>
+
+                <div class="section-label">Any extra comments? (Optional)</div>
+                <textarea id="notes5" placeholder="Optional notes..."></textarea>
+
+                <button type="button" class="btn-primary" onclick="copyAndOpenGoogle()">Copy Feedback &amp; Open Google Review</button>
+                <div class="copy-toast" id="copyToast">✓ Review text copied! Just paste it into Google.</div>
+            </div>
+
+            <!-- Step 2B: 4-Star Flow -->
+            <div id="fourStarSection" class="hidden">
+                <h3>Thanks for letting us know!</h3>
+                <p class="instruction">How could we have made your visit a full 5 stars?</p>
+                
+                <div class="tags-container" id="fourStarTags">
+                    <div class="tag" onclick="toggleTag(this)">Slight wait time</div>
+                    <div class="tag" onclick="toggleTag(this)">Felt a bit rushed</div>
+                    <div class="tag" onclick="toggleTag(this)">Wanted more detail</div>
+                    <div class="tag" onclick="toggleTag(this)">Average visit</div>
+                </div>
+
+                <div class="section-label">Who was your doctor today? (Optional)</div>
+                <div class="doctor-container" id="docGroup4">
+                    <div class="doc-chip" onclick="selectDoctor(this, '4')">Dr. Amit Dhar</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, '4')">Dr. Jesse Doscher</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, '4')">Dr. Victoria Rubinoff</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, '4')">Dr. Joshua Stutman</div>
+                </div>
+
+                <div class="section-label">Any extra details or contact info for a follow-up (Optional)</div>
+                <textarea id="notes4" placeholder="Elaborate or leave a phone/name..."></textarea>
+
+                <button class="btn-primary" onclick="submitData(4)">Submit Feedback</button>
+            </div>
+
+            <!-- Step 2C: 1-3 Star Flow -->
+            <div id="lowStarSection" class="hidden">
+                <h3>We want to make this right</h3>
+                <p class="instruction">Please let us know where we fell short:</p>
+                
+                <div class="tags-container" id="lowStarTags">
+                    <div class="tag" onclick="toggleTag(this)">Front desk / Billing issue</div>
+                    <div class="tag" onclick="toggleTag(this)">Felt rushed by doctor</div>
+                    <div class="tag" onclick="toggleTag(this)">Didn't explain clearly</div>
+                    <div class="tag" onclick="toggleTag(this)">Discomfort during care</div>
+                </div>
+
+                <div class="section-label">Who was your doctor today? (Optional)</div>
+                <div class="doctor-container" id="docGroupLow">
+                    <div class="doc-chip" onclick="selectDoctor(this, 'Low')">Dr. Amit Dhar</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, 'Low')">Dr. Jesse Doscher</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, 'Low')">Dr. Victoria Rubinoff</div>
+                    <div class="doc-chip" onclick="selectDoctor(this, 'Low')">Dr. Joshua Stutman</div>
+                </div>
+
+                <div class="section-label">Any extra details or contact info for a follow-up (Optional)</div>
+                <textarea id="notesLow" placeholder="Elaborate or leave a phone/name for management..."></textarea>
+
+                <button class="btn-primary" onclick="submitData(ratingValue)">Send to Management</button>
+            </div>
+
+            <!-- Step 3: Confirmation Screen -->
+            <div id="thankYouSection" class="hidden">
+                <h3>Thank you so much!</h3>
+                <p class="instruction">We truly appreciate your feedback and take your comfort to heart. Our team will look into this right away to make things better for your next visit.</p>
+            </div>
         </div>
-        <div class="tags-container" id="tags-doctor"></div>
-      </div>
-
-      <!-- Team Communication -->
-      <div class="rating-block">
-        <div class="stars-row">
-          <span class="rating-label">Team Communication</span>
-          <div class="stars-line">
-            <div class="stars" id="stars-communication" data-group="communication"></div>
-            <div class="star-hint" id="hint-communication"></div>
-          </div>
-        </div>
-        <div class="tags-container" id="tags-communication"></div>
-      </div>
-
-      <!-- Overall -->
-      <div class="rating-block">
-        <div class="stars-row">
-          <span class="rating-label">Overall Experience</span>
-          <div class="stars-line">
-            <div class="stars" id="stars-overall" data-group="overall"></div>
-            <div class="star-hint" id="hint-overall"></div>
-          </div>
-        </div>
-      </div>
-
-      <label class="field-label" for="comments">Any quick notes for us? (Optional)</label>
-      <textarea id="comments" maxlength="150" placeholder="Let us know..."></textarea>
-
-      <label class="field-label" for="contact">Name or Phone (Optional)</label>
-      <input type="text" id="contact" placeholder="Leave blank to stay anonymous" />
-
-      <button class="btn-primary" id="submit-btn" onclick="submitForm()">Submit Feedback</button>
     </div>
 
-    <!-- SCREEN 2: Thanks -->
-    <div class="screen" id="screen-thanks">
-      <div class="thanks-center">
-        <div class="checkmark">✓</div>
-        <h1 class="heading">Thank you!</h1>
-        <p class="sub" style="margin-bottom:0">Your feedback has been received privately by our team. We review every response to help improve our office care.</p>
-        <div class="accent-line"></div>
-      </div>
-    </div>
+    <script>
+        const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Mq4RtdcLoYSgPDMtI1wjIPVi0j_4j5iB0kK03v41C6mNzug43sz5g8F-Dj0XrYgM/exec';
+        const GOOGLE_REVIEW_URL = 'https://search.google.com/local/writereview?placeid=ChIJ5Qqn-faJwokR-nZh_RIOgAI';
+        
+        let ratingValue = 0;
+        let selectedDocName = 'Not specified';
+        let selectedProcedure = '';
+        
+        let lastIntroIdx = -1;
+        let lastMiddleIdx = -1;
+        let lastDocIdx = -1;
+        let lastEndingIdx = -1;
 
-  </div>
-</div>
-
-<script>
-  // ── CONFIG ──────────────────────────────────────────────────────────────────
-  // Google Apps Script Web App URL. Replace with your deployed URL.
-  // Setting Content-Type to text/plain bypasses the CORS preflight that
-  // Apps Script doesn't handle — the body is still JSON, parsed server-side.
-  const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz4Mq4RtdcLoYSgPDMtI1wjIPVi0j_4j5iB0kK03v41C6mNzug43sz5g8F-Dj0XrYgM/exec';
-  // ────────────────────────────────────────────────────────────────────────────
-
-  const labels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
-  const ratings = { doctor: 0, communication: 0, overall: 0 };
-  let selectedDoctor = '';
-
-  // Doctor chip single-select
-  document.querySelectorAll('.doctor-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      document.querySelectorAll('.doctor-chip').forEach(c => c.classList.remove('selected'));
-      chip.classList.add('selected');
-      selectedDoctor = chip.dataset.doctor;
-    });
-  });
-
-  // Tier-based tag sets
-  // Excellent (5 stars) → exceptional, above-and-beyond
-  // Good      (4 stars) → solid positive experience
-  // Neutral   (3 stars) → mixed / could be better
-  // Negative  (1-2 stars) → what went wrong
-  const tagSets = {
-    doctor: {
-      excellent: ['Truly exceptional', 'Above and beyond', 'Felt completely cared for', 'Painless'],
-      good:      ['Gentle care', 'Explained clearly', 'Pain resolved', 'Comfortable visit'],
-      neutral:   ['Felt a bit rushed', 'Wanted more detail', 'Average visit'],
-      negative:  ['Too rushed', 'Confused after', 'Pain not resolved', "Didn't listen"]
-    },
-    communication: {
-      excellent: ['Outstanding service', 'Anticipated my needs', 'Felt truly valued'],
-      good:      ['Kept me updated', 'Friendly staff', 'Clear next steps'],
-      neutral:   ['Could update more', 'Friendly but slow', 'Mixed experience'],
-      negative:  ['Left wondering', 'Long wait, no update', 'Hard to reach']
-    }
-  };
-
-  // Selected tags persist per group as a Set
-  const selectedTags = { doctor: new Set(), communication: new Set() };
-  // Track current tier per group so we know when to rebuild tags
-  const currentTier  = { doctor: null,    communication: null };
-
-  function getTier(rating) {
-    if (rating === 5) return 'excellent';
-    if (rating === 4) return 'good';
-    if (rating === 3) return 'neutral';
-    return 'negative';
-  }
-
-  function buildStars(group) {
-    const container = document.getElementById('stars-' + group);
-    container.innerHTML = '';
-    for (let i = 1; i <= 5; i++) {
-      const btn = document.createElement('button');
-      btn.className = 'star-btn' + (i <= ratings[group] ? ' filled' : '');
-      btn.textContent = '★';
-      btn.addEventListener('click', () => pickStar(group, i));
-      container.appendChild(btn);
-    }
-  }
-
-  function renderTags(group, tier) {
-    const container = document.getElementById('tags-' + group);
-    if (!container) return;
-    container.innerHTML = '';
-    const tags = tagSets[group][tier];
-    tags.forEach(tag => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tag-btn';
-      btn.setAttribute('data-tier', tier);
-      btn.textContent = tag;
-      btn.addEventListener('click', () => {
-        btn.classList.toggle('selected');
-        if (btn.classList.contains('selected')) {
-          selectedTags[group].add(tag);
-        } else {
-          selectedTags[group].delete(tag);
+        function handleRating(stars) {
+            ratingValue = stars;
+            document.getElementById('ratingSection').classList.add('hidden');
+            
+            if (stars === 5) {
+                document.getElementById('googleSection').classList.remove('hidden');
+            } else if (stars === 4) {
+                document.getElementById('fourStarSection').classList.remove('hidden');
+            } else {
+                document.getElementById('lowStarSection').classList.remove('hidden');
+            }
         }
-      });
-      container.appendChild(btn);
-    });
-  }
 
-  function pickStar(group, n) {
-    ratings[group] = n;
-    buildStars(group);
-    document.getElementById('hint-' + group).textContent = labels[n];
+        function toggleTag(element) {
+            element.classList.toggle('selected');
+        }
 
-    // Only doctor & communication have tags
-    if (!tagSets[group]) return;
+        function selectDoctor(element, group) {
+            document.querySelectorAll('#docGroup' + group + ' .doc-chip').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedDocName = element.textContent;
+        }
 
-    const newTier = getTier(n);
-    const tagsContainer = document.getElementById('tags-' + group);
+        function selectProcedure(element) {
+            document.querySelectorAll('#procGroup .proc-chip').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedProcedure = element.textContent;
+        }
 
-    // Rebuild tags only when crossing a tier boundary
-    if (currentTier[group] !== newTier) {
-      selectedTags[group].clear();
-      renderTags(group, newTier);
-      currentTier[group] = newTier;
-    }
+        function getUniqueRandomIndex(max, lastIdx) {
+            if (max <= 1) return 0;
+            let newIdx;
+            do {
+                newIdx = Math.floor(Math.random() * max);
+            } while (newIdx === lastIdx);
+            return newIdx;
+        }
 
-    tagsContainer.classList.add('active');
-  }
+        async function copyAndOpenGoogle() {
+            let selectedTags = Array.from(document.querySelectorAll('#googleTags .tag.selected')).map(t => t.textContent.toLowerCase());
+            let notesInput = document.getElementById('notes5').value.trim();
+            
+            let introOptions = [];
+            if (selectedProcedure === "Urgent Care Dental") {
+                introOptions = [
+                    `I experienced a sudden dental emergency and needed urgent care dental treatment right away; they fit me right into their schedule.`,
+                    `When a painful emergency happened unexpectedly, their urgent care dental team took care of me with absolute professionalism.`,
+                    `Finding a reliable clinic for an emergency or urgent care dental issue is usually difficult, but Smile Services made it completely seamless.`,
+                    `I walked in dealing with a severe dental emergency and received top-tier urgent care dental assistance.`,
+                    `Absolute lifesavers! I needed urgent care dental help for an unexpected emergency and they got me sorted out immediately.`,
+                    `If you ever need an emergency dentist or urgent care dental services in the area, this is definitely the place to go.`
+                ];
+            } else if (selectedProcedure === "Free Consultation") {
+                introOptions = [
+                    `I scheduled a free consultation here and was immediately impressed by how honest and welcoming the staff was.`,
+                    `Coming in for a free consultation showed me right away just how professional and transparent this practice is.`,
+                    `Finding a dental office that offers a free consultation and treats you this well is a breath of fresh air.`,
+                    `I booked a free consultation to check things out and ended up having a wonderful overall experience.`
+                ];
+            } else if (selectedProcedure === "Tooth Extraction") {
+                introOptions = [
+                    `I required an urgent tooth extraction and the team made the entire procedure surprisingly smooth and painless.`,
+                    `Having a tooth extraction done is never fun, but the doctor and staff made me feel completely comfortable.`,
+                    `They handled my tooth extraction with incredible care and precision during a very stressful moment.`
+                ];
+            } else if (selectedProcedure === "Root Canal / Endo") {
+                introOptions = [
+                    `I came in needing endo treatment for a painful root canal and they resolved my emergency right away.`,
+                    `Root canals normally sound terrifying, but their endo care here was totally gentle and smooth.`,
+                    `Had an urgent root canal procedure done and I am so thankful for how expert and careful the team was.`
+                ];
+            } else {
+                introOptions = [
+                    `My experience at Smile Services of New York was exceptional from the moment I arrived.`,
+                    `I consistently receive top-quality care whenever I visit this clinic.`,
+                    `Finding a dental team of this high caliber is truly wonderful.`
+                ];
+            }
 
-  function getSelectedTags(group) {
-    if (!selectedTags[group] || selectedTags[group].size === 0) return 'None';
-    return Array.from(selectedTags[group]).join(', ');
-  }
+            let tagPhrase = "";
+            if (selectedTags.length > 0) {
+                let formattedTags = selectedTags.map(t => {
+                    if (t === "painless procedure") return "painless procedures";
+                    if (t === "friendly staff") return "a wonderfully friendly staff";
+                    if (t === "felt truly cared for") return "genuine patient care";
+                    if (t === "outstanding service") return "outstanding service";
+                    return t;
+                });
+                tagPhrase = `The team truly delivered ${formattedTags.join(' along with ')}.`;
+            }
 
-  async function submitForm() {
-    const btn = document.getElementById('submit-btn');
-    const comments = document.getElementById('comments').value.trim();
-    const contact = document.getElementById('contact').value.trim();
+            const middleOptions = [
+                tagPhrase,
+                `I was really impressed by the overall atmosphere and patient comfort levels.`,
+                `Every single staff member went above and beyond to ensure I was relaxed.`,
+                `The level of professionalism and attention to detail here is remarkable.`
+            ].filter(Boolean);
 
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
+            let docOptions = [];
+            if (selectedDocName !== 'Not specified') {
+                docOptions = [
+                    `A special thank you to ${selectedDocName} for doing such brilliant work.`,
+                    `I am deeply grateful to ${selectedDocName} for providing such excellent care.`,
+                    `${selectedDocName} was exceptionally reassuring and professional throughout my visit.`,
+                    `Big shoutout to ${selectedDocName} and the crew for making everything so easy.`
+                ];
+            } else {
+                docOptions = [
+                    `The entire clinical staff deserves high praise for their dedication.`,
+                    `Everyone in the office made sure I felt looked after the entire time.`
+                ];
+            }
 
-    const formatLine = (val) => val ? '★'.repeat(val) + ' (' + labels[val] + ')' : 'Not rated';
+            const endingOptions = [
+                `Five stars all around!`,
+                `Will definitely recommend them to anyone looking for dental care.`,
+                `Thank you to everyone at the office!`,
+                `An absolute 10/10 experience.`,
+                `So glad I found this practice.`
+            ];
 
-    try {
-      await fetch(FEEDBACK_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          doctor_seen:          selectedDoctor || 'Not specified',
-          doctor_rating:        formatLine(ratings.doctor),
-          doctor_tags:          getSelectedTags('doctor'),
-          communication_rating: formatLine(ratings.communication),
-          communication_tags:   getSelectedTags('communication'),
-          overall_rating:       formatLine(ratings.overall),
-          quick_notes:          comments || 'None',
-          contact_info:         contact || 'Anonymous'
-        })
-      });
-    } catch (_) {}
+            lastIntroIdx = getUniqueRandomIndex(introOptions.length, lastIntroIdx);
+            lastMiddleIdx = getUniqueRandomIndex(middleOptions.length, lastMiddleIdx);
+            lastDocIdx = getUniqueRandomIndex(docOptions.length, lastDocIdx);
+            lastEndingIdx = getUniqueRandomIndex(endingOptions.length, lastEndingIdx);
 
-    document.getElementById('screen-form').classList.remove('active');
-    document.getElementById('screen-thanks').classList.add('active');
-  }
+            let chosenIntro = introOptions[lastIntroIdx];
+            let chosenMiddle = middleOptions[lastMiddleIdx];
+            let chosenDoc = docOptions[lastDocIdx];
+            let chosenEnding = endingOptions[lastEndingIdx];
 
-  ['doctor', 'communication', 'overall'].forEach(buildStars);
-</script>
+            let reviewParts = [];
+            let layoutChoice = Math.floor(Math.random() * 3);
+
+            if (layoutChoice === 0) {
+                reviewParts = [chosenIntro, chosenMiddle, notesInput ? notesInput : chosenDoc, chosenEnding];
+            } else if (layoutChoice === 1) {
+                reviewParts = [chosenIntro, chosenDoc, chosenMiddle, notesInput ? notesInput : chosenEnding];
+            } else {
+                reviewParts = [chosenIntro, notesInput ? notesInput : chosenMiddle, chosenDoc, chosenEnding];
+            }
+
+            let reviewText = reviewParts.filter(Boolean).join(" ").replace(/\s+/g, ' ').trim();
+
+            if (!reviewText) {
+                reviewText = "Wonderful experience at Smile Services of New York!";
+            }
+
+            try {
+                await navigator.clipboard.writeText(reviewText);
+                document.getElementById('copyToast').style.display = 'block';
+            } catch (_) {}
+
+            let finalNotes = selectedTags.length > 0 ? selectedTags.join(', ') : 'None';
+            if (selectedProcedure) finalNotes = 'Proc: ' + selectedProcedure + ' | ' + finalNotes;
+            if (notesInput) finalNotes += ' | Notes: ' + notesInput;
+
+            try {
+                await fetch(FEEDBACK_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        doctor_seen: selectedDocName,
+                        overall_rating: '5 stars',
+                        quick_notes: finalNotes,
+                        contact_info: 'Google Reviewer'
+                    })
+                });
+            } catch (_) {}
+
+            setTimeout(() => {
+                window.open(GOOGLE_REVIEW_URL, '_blank');
+            }, 600);
+        }
+
+        async function submitData(stars) {
+            let containerId = stars === 4 ? 'fourStarTags' : 'lowStarTags';
+            let selectedTags = Array.from(document.querySelectorAll(`#${containerId} .tag.selected`)).map(t => t.textContent);
+            let notesInput = stars === 4 ? document.getElementById('notes4').value.trim() : document.getElementById('notesLow').value.trim();
+
+            let finalNotes = selectedTags.length > 0 ? selectedTags.join(', ') : 'None';
+            if (selectedProcedure) finalNotes = 'Proc: ' + selectedProcedure + ' | ' + finalNotes;
+            if (notesInput) {
+                finalNotes += ' | Notes/Contact: ' + notesInput;
+            }
+
+            try {
+                await fetch(FEEDBACK_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        doctor_seen: selectedDocName,
+                        overall_rating: stars + ' stars',
+                        quick_notes: finalNotes,
+                        contact_info: notesInput ? 'Provided in notes' : 'Anonymous'
+                    })
+                });
+            } catch (_) {}
+
+            if (stars < 5) {
+                document.getElementById('fourStarSection').classList.add('hidden');
+                document.getElementById('lowStarSection').classList.add('hidden');
+                document.getElementById('thankYouSection').classList.remove('hidden');
+            }
+        }
+    </script>
 
 </body>
 </html>

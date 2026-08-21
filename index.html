@@ -30,15 +30,14 @@
             color: white;
             padding: 30px 20px;
         }
-      .single-brand-logo {
-    width: 100%;
-    max-width: 220px;
-    height: auto;
-    display: block;
-    margin: 0 auto 15px auto;
-    /* This makes the black background of your image transparent */
-    mix-blend-mode: screen;
-}
+        .single-brand-logo {
+            width: 100%;
+            max-width: 220px;
+            height: auto;
+            display: block;
+            margin: 20px auto 10px auto;
+            mix-blend-mode: normal; /* Logo is now on white, no blending needed */
+        }
         .header-bg h1 {
             margin: 0 0 8px 0;
             font-size: 24px;
@@ -50,12 +49,12 @@
             font-size: 14px;
         }
         .content-body {
-            padding: 35px 30px;
+            padding: 20px 30px 35px 30px;
         }
         h3 {
             color: #222;
             font-size: 18px;
-            margin-top: 0;
+            margin-top: 10px;
             margin-bottom: 8px;
         }
         .instruction {
@@ -197,12 +196,14 @@
 
     <div class="card">
         <div class="header-bg">
-            <img src="all-logos.png" alt="Smile Services of New York" class="single-brand-logo">
             <h1>Smile Services of New York</h1>
             <p>Take 15 seconds to let us know how your visit went.</p>
         </div>
 
         <div class="content-body">
+            <!-- Logo is now here on the white background -->
+            <img src="all-logos.png" alt="Smile Services of New York" class="single-brand-logo">
+
             <!-- Step 1: Rating Screen -->
             <div id="ratingSection">
                 <h3>How was your visit today?</h3>

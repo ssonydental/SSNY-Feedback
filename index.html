@@ -36,6 +36,8 @@
             height: auto;
             display: block;
             margin: 0 auto 15px auto;
+            /* This line makes the white background of your image transparent */
+            mix-blend-mode: multiply;
         }
         .header-bg h1 {
             margin: 0 0 8px 0;
@@ -195,7 +197,6 @@
 
     <div class="card">
         <div class="header-bg">
-            <!-- Using your uploaded logo filename -->
             <img src="all-logos.png" alt="Smile Services of New York" class="single-brand-logo">
             <h1>Smile Services of New York</h1>
             <p>Take 15 seconds to let us know how your visit went.</p>
@@ -529,6 +530,5 @@
             }
         }
     </script>
-
 </body>
 </html>
